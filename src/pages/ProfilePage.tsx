@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Shield } from 'lucide-react';
+import { Camera, Check, Shield, Trash2 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import {
   COMPANY_STAGES,
@@ -18,6 +18,7 @@ export function ProfilePage() {
 
   const [form, setForm] = useState({
     full_name: currentProfile?.full_name || '',
+    avatar_url: currentProfile?.avatar_url || '',
     headline: currentProfile?.headline || '',
     designation: currentProfile?.designation || '',
     company_name: currentProfile?.company_name || '',
@@ -89,6 +90,58 @@ export function ProfilePage() {
           <h2 className="font-display font-semibold text-base text-slate-900">
             Personal Information
           </h2>
+
+          {/* Profile Photo */}
+          <div className="flex items-center gap-4 pb-2">
+            <div className="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-700 font-display font-bold text-xl flex items-center justify-center overflow-hidden shrink-0 border border-slate-200">
+              {form.avatar_url ? (
+                <img
+                  src={form.avatar_url}
+                  alt={form.full_name || 'Profile'}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                (form.full_name || 'FC').slice(0, 2).toUpperCase()
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer transition-colors">
+                <Camera className="w-3.5 h-3.5" />
+                {form.avatar_url ? 'Change Photo' : 'Upload Photo'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (file.size > 2 * 1024 * 1024) {
+                      setError('Profile photo must be under 2 MB.');
+                      return;
+                    }
+                    setError('');
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === 'string') {
+                        setForm((prev) => ({ ...prev, avatar_url: reader.result as string }));
+                      }
+                    };
+                    reader.readAsDataURL(file);
+                  }}
+                />
+              </label>
+              {form.avatar_url && (
+                <button
+                  type="button"
+                  onClick={() => setForm((prev) => ({ ...prev, avatar_url: '' }))}
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Remove
+                </button>
+              )}
+            </div>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1.5">
