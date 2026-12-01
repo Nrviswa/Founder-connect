@@ -9,7 +9,6 @@ import {
   QrCode,
   ScanLine,
   Settings,
-  Sparkles,
   User,
   Users,
 } from 'lucide-react';
@@ -17,7 +16,7 @@ import { useApp } from '@/context/AppContext';
 import { cn, getInitials } from '@/lib/utils';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { currentProfile, isDemoMode, notifications, signOut } = useApp();
+  const { currentProfile, notifications, signOut } = useApp();
   const navigate = useNavigate();
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -108,16 +107,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-0">
-        {/* Top Banner for Demo Mode */}
-        {isDemoMode && (
-          <div className="bg-indigo-600 text-white px-4 py-2 text-xs sm:text-sm flex items-center justify-center gap-2 text-center">
-            <Sparkles className="w-4 h-4 shrink-0" />
-            <span>
-              <strong>Interactive Demo Mode</strong> — Exploring with sample founders &amp;{' '}
-              <em>Chennai Startup Summit 2026</em>. Data is stored locally in this session.
-            </span>
-          </div>
-        )}
 
         {/* Mobile Top Header */}
         <header className="lg:hidden h-14 bg-white border-b border-slate-200/80 px-4 flex items-center justify-between sticky top-0 z-20">

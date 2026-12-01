@@ -114,10 +114,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           await loadSupabaseData(data.session.user.id);
         }
       } else {
-        const savedDemo = localStorage.getItem(DEMO_STORAGE_KEY);
-        if (savedDemo === 'active') {
-          activateDemoSession();
-        }
+        activateDemoSession();
       }
       setIsLoading(false);
     };
