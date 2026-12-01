@@ -1,0 +1,17 @@
+{
+  "name": "Founder Connect — Scan. Connect. Collaborate.",
+  "short_name": "Founder Connect",
+  "description": "Digital business card, QR networking, and event-based connections for founders, investors, and builders.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B1B3F",
+  "theme_color": "#6D4AFF",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
