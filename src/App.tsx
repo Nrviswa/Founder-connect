@@ -37,10 +37,7 @@ function AppRoutes() {
 
   return (
     <Routes>
-      <Route
-        path="/"
-        element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <WelcomePage />}
-      />
+      <Route path="/" element={<WelcomePage />} />
       <Route
         path="/auth"
         element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <AuthPage />}

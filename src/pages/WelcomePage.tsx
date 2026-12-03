@@ -54,13 +54,13 @@ export function WelcomePage() {
           transition={{ duration: 0.55, delay: 0.2 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto pt-2"
         >
-          <Link to="/auth?mode=signup" className="w-full sm:w-auto">
+          <Link to="/dashboard" className="w-full sm:w-auto">
             <Button className="w-full sm:w-auto px-7 py-3 text-[15px] font-semibold">
               Get Started
               <ArrowRight className="w-4 h-4" />
             </Button>
           </Link>
-          <Link to="/auth?mode=signin" className="w-full sm:w-auto">
+          <Link to="/dashboard" className="w-full sm:w-auto">
             <Button
               variant="secondary"
               className="w-full sm:w-auto px-7 py-3 text-[15px] font-semibold border border-[#292929]"
