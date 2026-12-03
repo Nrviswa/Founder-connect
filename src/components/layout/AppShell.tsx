@@ -114,13 +114,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Mobile Top Header */}
         <header className="lg:hidden h-14 bg-white border-b border-slate-200/80 px-4 flex items-center justify-between sticky top-0 z-20">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
-              <QrCode className="w-4 h-4" />
-            </div>
-            <span className="font-display font-bold text-slate-900 text-sm">
-              Founder Connect
-            </span>
+          <div className="flex items-center">
+            <img
+              src="/logo.jpg"
+              alt="Founder Connect"
+              className="h-8 w-auto object-contain rounded-md"
+            />
           </div>
           <div className="flex items-center gap-2">
             <NavLink

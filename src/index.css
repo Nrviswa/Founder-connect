@@ -65,3 +65,63 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+/* Premium Gold & Black Theme */
+body {
+  background-color: #09090b !important;
+  color: #fafafa !important;
+}
+
+.bg-white {
+  background-color: #121216 !important;
+  color: #fafafa !important;
+}
+
+.bg-slate-50, .bg-slate-50\/60, .bg-slate-50\/70, .bg-slate-100 {
+  background-color: #18181d !important;
+}
+
+.text-slate-900 {
+  color: #fafafa !important;
+}
+
+.text-slate-700, .text-slate-800 {
+  color: #e4e4e7 !important;
+}
+
+.text-slate-500, .text-slate-600 {
+  color: #a1a1aa !important;
+}
+
+.border-slate-100, .border-slate-200, .border-slate-200\/80 {
+  border-color: #27272a !important;
+}
+
+/* Gold accents */
+.bg-indigo-600 {
+  background: linear-gradient(135deg, #d4af37 0%, #f5c451 100%) !important;
+  color: #09090b !important;
+  font-weight: 600;
+}
+
+.hover\:bg-indigo-700:hover {
+  background: linear-gradient(135deg, #c59b27 0%, #eab308 100%) !important;
+}
+
+.text-indigo-600, .text-indigo-700 {
+  color: #f5c451 !important;
+}
+
+.bg-indigo-50, .bg-indigo-50\/30, .bg-indigo-50\/40, .bg-indigo-50\/60, .bg-indigo-100 {
+  background-color: rgba(212, 175, 55, 0.12) !important;
+}
+
+.border-indigo-100, .border-indigo-200 {
+  border-color: rgba(212, 175, 55, 0.35) !important;
+}
+
+input, textarea, select {
+  background-color: #18181d !important;
+  color: #fafafa !important;
+  border-color: #27272a !important;
+}
