@@ -2,6 +2,8 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider, useApp } from '@/context/AppContext';
 import { AppShell } from '@/components/layout/AppShell';
+import { AuthPage } from '@/pages/AuthPage';
+import { WelcomePage } from '@/pages/WelcomePage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { MyQrPage } from '@/pages/MyQrPage';
 import { ScanQrPage } from '@/pages/ScanQrPage';
@@ -36,8 +38,12 @@ function AppRoutes() {
   return (
     <Routes>
       <Route
+        path="/"
+        element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <WelcomePage />}
+      />
+      <Route
         path="/auth"
-        element={<Navigate to="/dashboard" replace />}
+        element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <AuthPage />}
       />
       <Route path="/u/:qrToken" element={<PublicProfilePage />} />
 
@@ -132,7 +138,7 @@ function AppRoutes() {
 
       <Route
         path="*"
-        element={<Navigate to={isAuthenticated ? '/dashboard' : '/auth'} replace />}
+        element={<Navigate to={isAuthenticated ? '/dashboard' : '/'} replace />}
       />
     </Routes>
   );
