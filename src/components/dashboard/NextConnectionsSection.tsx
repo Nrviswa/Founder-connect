@@ -46,10 +46,10 @@ export function NextConnectionsSection({ onSelectProfile }: NextConnectionsSecti
     <section className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-display font-bold text-base tracking-tight text-slate-900 uppercase">
+          <h2 className="font-display font-semibold text-[20px] sm:text-[22px] tracking-tight text-slate-900">
             My Next Connections
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-[13.5px] text-slate-500 mt-0.5">
             Due today, overdue follow-ups, upcoming meetings &amp; AI-suggested actions
           </p>
         </div>
@@ -90,7 +90,7 @@ export function NextConnectionsSection({ onSelectProfile }: NextConnectionsSecti
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-display font-semibold text-sm text-slate-900">
+                      <p className="font-semibold text-[16px] sm:text-[17px] text-slate-900">
                         {person.full_name}
                       </p>
                       <span className="text-xs text-slate-500">· {person.company_name}</span>
