@@ -77,26 +77,26 @@ export function DiscoverPage() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filtered.map((person) => {
           const rel = getRelationshipStatus(person.id);
           return (
             <Card
               key={person.id}
               onClick={() => setSelected(person)}
-              className="p-5 hover:border-indigo-300 hover:shadow-sm transition-all cursor-pointer flex flex-col justify-between space-y-4"
+              className="p-6 sm:p-7 rounded-2xl hover:border-[#D4AF37]/60 transition-all cursor-pointer flex flex-col justify-between h-full gap-5"
             >
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0">
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 font-semibold text-sm flex items-center justify-center shrink-0">
                       {getInitials(person.full_name)}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-semibold text-sm text-slate-900 truncate">
+                      <h3 className="font-display font-semibold text-[17px] leading-snug text-slate-900 truncate">
                         {person.full_name}
                       </h3>
-                      <p className="text-xs text-indigo-600 truncate">
+                      <p className="text-[13px] text-slate-500 truncate mt-0.5">
                         {person.designation} · {person.company_name}
                       </p>
                     </div>
@@ -105,22 +105,27 @@ export function DiscoverPage() {
                   {rel.status === 'request_sent' && <Badge variant="amber">Sent</Badge>}
                 </div>
 
-                <p className="text-xs text-slate-600 line-clamp-2">{person.headline}</p>
+                <p className="text-[13.5px] leading-relaxed text-slate-600 line-clamp-2">
+                  {person.headline}
+                </p>
 
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {person.networking_intentions.slice(0, 2).map((intent) => (
-                    <Badge key={intent} variant="indigo">
+                    <span
+                      key={intent}
+                      className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#171717] text-[#F2C94C] border border-[#D4AF37]/30"
+                    >
                       {intent}
-                    </Badge>
+                    </span>
                   ))}
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5" /> {person.city}
+              <div className="pt-4 mt-1 border-t border-slate-100 flex items-center justify-between text-[12.5px] text-slate-500">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 shrink-0" /> {person.city}
                 </span>
-                <span className="font-medium text-indigo-600">View Card →</span>
+                <span className="font-medium text-[#F2C94C] shrink-0">View Card →</span>
               </div>
             </Card>
           );
