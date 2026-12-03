@@ -45,15 +45,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/80 z-30">
-        <div className="h-16 px-6 flex items-center gap-2.5 border-b border-slate-100">
-          <div className="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-600/30">
-            <QrCode className="w-4 h-4" />
-          </div>
-          <div>
-            <span className="font-display font-bold text-slate-900 text-base tracking-tight">
-              Founder Connect
-            </span>
-          </div>
+        <div className="h-16 px-4 flex items-center border-b border-slate-100">
+          <img
+            src="/logo.jpg"
+            alt="Founder Connect"
+            className="h-10 w-auto object-contain rounded-lg"
+          />
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
