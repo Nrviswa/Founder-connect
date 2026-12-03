@@ -16,6 +16,7 @@ import { calculateProfileCompletion, getInitials } from '@/lib/utils';
 import type { Profile } from '@/types';
 import { Badge, Button, Card } from '@/components/ui/Primitives';
 import { ProfileCardModal } from '@/components/profile/ProfileCardModal';
+import { NextConnectionsSection } from '@/components/dashboard/NextConnectionsSection';
 
 export function DashboardPage() {
   const {
@@ -148,6 +149,9 @@ export function DashboardPage() {
           <p className="font-display font-bold text-2xl text-slate-900">{myEventCount}</p>
         </Card>
       </div>
+
+      {/* My Next Connections */}
+      <NextConnectionsSection onSelectProfile={setSelectedProfile} />
 
       {/* Main Grid: My QR + Active Events */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -5,6 +5,7 @@ import { INDUSTRIES, NETWORKING_INTENTIONS, type Event, type Profile } from '@/t
 import { getInitials } from '@/lib/utils';
 import { Badge, Button, Card, Input, Textarea } from '@/components/ui/Primitives';
 import { ProfileCardModal } from '@/components/profile/ProfileCardModal';
+import { EventNetworkingPanel } from '@/components/events/EventNetworkingPanel';
 
 export function EventsPage() {
   const {
@@ -241,6 +242,8 @@ export function EventsPage() {
               </span>
             </div>
           </Card>
+
+          <EventNetworkingPanel event={selectedEvent} />
 
           {/* Attendee Directory */}
           <div className="space-y-4">

@@ -2,8 +2,13 @@ import type {
   AppNotification,
   Connection,
   ConnectionRequest,
+  DirectMessage,
   Event,
+  EventMeetingRequest,
   EventMember,
+  EventRsvp,
+  FollowUp,
+  InteractionLog,
   PrivateNote,
   Profile,
 } from '@/types';
@@ -265,5 +270,119 @@ export const DEMO_NOTIFICATIONS: AppNotification[] = [
     related_event_id: 'demo-event-tamilpreneur',
     read: false,
     created_at: '2026-11-24T09:00:00Z',
+  },
+];
+
+const todayIso = new Date().toISOString().split('T')[0];
+const yesterdayIso = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+const inThreeDaysIso = new Date(Date.now() + 3 * 86400000).toISOString().split('T')[0];
+
+export const DEMO_FOLLOW_UPS: FollowUp[] = [
+  {
+    id: 'fu-1',
+    user_id: DEMO_CURRENT_USER_ID,
+    target_profile_id: 'demo-user-meera',
+    next_action: 'Send seed pitch deck & Q3 unit economics',
+    due_at: `${todayIso}T16:00:00Z`,
+    status: 'due_today',
+    discussion_summary: 'Discussed B2B SaaS GTM in Tamil Nadu and pre-seed ticket sizes.',
+    event_name: 'Chennai Startup Summit 2026',
+    notes: 'Meera asked for deck before Friday partner sync.',
+    created_at: '2026-11-25T15:00:00Z',
+    updated_at: '2026-11-25T15:00:00Z',
+  },
+  {
+    id: 'fu-2',
+    user_id: DEMO_CURRENT_USER_ID,
+    target_profile_id: 'demo-user-karthik',
+    next_action: 'Share supply-chain API sandbox credentials',
+    due_at: `${yesterdayIso}T11:00:00Z`,
+    status: 'overdue',
+    discussion_summary: 'Explored integrating KovaiFlow AI into NidhiPay merchant logistics.',
+    event_name: 'Chennai Startup Summit 2026',
+    created_at: '2026-11-24T12:00:00Z',
+    updated_at: '2026-11-24T12:00:00Z',
+  },
+  {
+    id: 'fu-3',
+    user_id: DEMO_CURRENT_USER_ID,
+    target_profile_id: 'demo-user-meera',
+    next_action: 'Schedule 20-min portfolio intro call',
+    due_at: `${inThreeDaysIso}T10:30:00Z`,
+    status: 'pending',
+    discussion_summary: 'Follow up on warm intros to 2 D2C logistics founders.',
+    event_name: 'Chennai Startup Summit 2026',
+    created_at: '2026-11-26T09:00:00Z',
+    updated_at: '2026-11-26T09:00:00Z',
+  },
+];
+
+export const DEMO_MESSAGES: DirectMessage[] = [
+  {
+    id: 'msg-1',
+    sender_id: 'demo-user-meera',
+    receiver_id: DEMO_CURRENT_USER_ID,
+    content: 'Great meeting you at Chennai Startup Summit! Send over your deck whenever ready.',
+    read_at: '2026-11-25T15:10:00Z',
+    created_at: '2026-11-25T15:05:00Z',
+  },
+  {
+    id: 'msg-2',
+    sender_id: DEMO_CURRENT_USER_ID,
+    receiver_id: 'demo-user-meera',
+    content: 'Thanks Meera! Polishing the Q3 retention slide and sharing it today.',
+    read_at: '2026-11-25T15:15:00Z',
+    created_at: '2026-11-25T15:12:00Z',
+  },
+];
+
+export const DEMO_EVENT_RSVPS: EventRsvp[] = [
+  {
+    id: 'rsvp-1',
+    event_id: 'demo-event-tamilpreneur',
+    profile_id: DEMO_CURRENT_USER_ID,
+    status: 'going',
+    interests: ['AI & SaaS', 'Seed Fundraising', 'D2C Supply Chain'],
+    created_at: '2026-11-20T10:00:00Z',
+  },
+];
+
+export const DEMO_MEETING_REQUESTS: EventMeetingRequest[] = [
+  {
+    id: 'meet-1',
+    event_id: 'demo-event-tamilpreneur',
+    requester_id: 'demo-user-vikram',
+    recipient_id: DEMO_CURRENT_USER_ID,
+    proposed_time: '4:30 PM · Booth B2',
+    topic: 'AI-driven cold-chain tracking for AgriTech',
+    status: 'pending',
+    created_at: '2026-11-26T08:30:00Z',
+  },
+];
+
+export const DEMO_INTERACTION_LOGS: InteractionLog[] = [
+  {
+    id: 'int-1',
+    user_id: DEMO_CURRENT_USER_ID,
+    target_profile_id: 'demo-user-meera',
+    type: 'connected',
+    summary: 'Connected at Chennai Startup Summit 2026',
+    created_at: '2026-11-25T14:30:00Z',
+  },
+  {
+    id: 'int-2',
+    user_id: DEMO_CURRENT_USER_ID,
+    target_profile_id: 'demo-user-meera',
+    type: 'message_sent',
+    summary: 'Exchanged messages about Q3 retention & seed deck',
+    created_at: '2026-11-25T15:12:00Z',
+  },
+  {
+    id: 'int-3',
+    user_id: DEMO_CURRENT_USER_ID,
+    target_profile_id: 'demo-user-meera',
+    type: 'follow_up_created',
+    summary: 'Scheduled follow-up: Send seed pitch deck & Q3 unit economics',
+    created_at: '2026-11-25T15:20:00Z',
   },
 ];

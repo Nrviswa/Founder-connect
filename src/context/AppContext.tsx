@@ -5,7 +5,12 @@ import {
   DEMO_CONNECTIONS,
   DEMO_CURRENT_USER_ID,
   DEMO_EVENT_MEMBERS,
+  DEMO_EVENT_RSVPS,
   DEMO_EVENTS,
+  DEMO_FOLLOW_UPS,
+  DEMO_INTERACTION_LOGS,
+  DEMO_MEETING_REQUESTS,
+  DEMO_MESSAGES,
   DEMO_NOTIFICATIONS,
   DEMO_PRIVATE_NOTES,
   DEMO_PROFILES,
@@ -14,8 +19,15 @@ import type {
   AppNotification,
   Connection,
   ConnectionRequest,
+  DirectMessage,
   Event,
+  EventMeetingRequest,
   EventMember,
+  EventRsvp,
+  FollowUp,
+  FollowUpStatus,
+  InteractionLog,
+  InteractionType,
   PrivateNote,
   Profile,
   RelationshipStatus,
@@ -34,6 +46,11 @@ interface AppContextValue {
   eventMembers: EventMember[];
   privateNotes: PrivateNote[];
   notifications: AppNotification[];
+  followUps: FollowUp[];
+  messages: DirectMessage[];
+  eventRsvps: EventRsvp[];
+  meetingRequests: EventMeetingRequest[];
+  interactionLogs: InteractionLog[];
 
   // Auth
   enterDemoMode: () => void;
@@ -82,6 +99,40 @@ interface AppContextValue {
   // Notifications
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
+
+  // Follow-ups
+  addFollowUp: (input: {
+    target_profile_id: string;
+    next_action: string;
+    due_at: string;
+    discussion_summary?: string;
+    event_name?: string;
+    notes?: string;
+  }) => void;
+  updateFollowUpStatus: (id: string, status: FollowUpStatus) => void;
+  rescheduleFollowUp: (id: string, newDueAt: string) => void;
+
+  // Messaging
+  sendMessage: (receiverId: string, content: string) => void;
+  markMessagesRead: (senderId: string) => void;
+
+  // Event Networking 2.0
+  rsvpEvent: (eventId: string, status: 'going' | 'interested', interests?: string[]) => void;
+  checkInEvent: (eventId: string) => void;
+  requestEventMeeting: (input: {
+    event_id: string;
+    recipient_id: string;
+    proposed_time: string;
+    topic: string;
+  }) => void;
+  respondToMeetingRequest: (id: string, decision: 'accepted' | 'declined') => void;
+
+  // Relationship Intelligence
+  logInteraction: (targetProfileId: string, type: InteractionType, summary: string) => void;
+  getConnectionStrength: (targetProfileId: string) => {
+    score: number;
+    label: 'New' | 'Warm' | 'Strong';
+  };
 }
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
@@ -103,6 +154,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [eventMembers, setEventMembers] = useState<EventMember[]>(DEMO_EVENT_MEMBERS);
   const [privateNotes, setPrivateNotes] = useState<PrivateNote[]>(DEMO_PRIVATE_NOTES);
   const [notifications, setNotifications] = useState<AppNotification[]>(DEMO_NOTIFICATIONS);
+  const [followUps, setFollowUps] = useState<FollowUp[]>(DEMO_FOLLOW_UPS);
+  const [messages, setMessages] = useState<DirectMessage[]>(DEMO_MESSAGES);
+  const [eventRsvps, setEventRsvps] = useState<EventRsvp[]>(DEMO_EVENT_RSVPS);
+  const [meetingRequests, setMeetingRequests] = useState<EventMeetingRequest[]>(DEMO_MEETING_REQUESTS);
+  const [interactionLogs, setInteractionLogs] = useState<InteractionLog[]>(DEMO_INTERACTION_LOGS);
 
   // Initialize session
   useEffect(() => {
@@ -532,6 +588,207 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
+  const computeFollowUpStatus = (dueAt: string): FollowUpStatus => {
+    const dueDate = dueAt.split('T')[0];
+    const today = new Date().toISOString().split('T')[0];
+    if (dueDate < today) return 'overdue';
+    if (dueDate === today) return 'due_today';
+    return 'pending';
+  };
+
+  const logInteraction = (targetProfileId: string, type: InteractionType, summary: string) => {
+    if (!currentProfile) return;
+    setInteractionLogs((prev) => [
+      {
+        id: `int-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        user_id: currentProfile.id,
+        target_profile_id: targetProfileId,
+        type,
+        summary,
+        created_at: new Date().toISOString(),
+      },
+      ...prev,
+    ]);
+  };
+
+  const addFollowUp: AppContextValue['addFollowUp'] = (input) => {
+    if (!currentProfile) return;
+    const now = new Date().toISOString();
+    const status = computeFollowUpStatus(input.due_at);
+    const newFu: FollowUp = {
+      id: `fu-${Date.now()}`,
+      user_id: currentProfile.id,
+      target_profile_id: input.target_profile_id,
+      next_action: input.next_action,
+      due_at: input.due_at,
+      status,
+      discussion_summary: input.discussion_summary,
+      event_name: input.event_name,
+      notes: input.notes,
+      created_at: now,
+      updated_at: now,
+    };
+    setFollowUps((prev) => [newFu, ...prev]);
+    logInteraction(input.target_profile_id, 'follow_up_created', `Scheduled: ${input.next_action}`);
+    if (status === 'due_today' || status === 'overdue') {
+      const target = getProfileById(input.target_profile_id);
+      setNotifications((prev) => [
+        {
+          id: `notif-fu-${Date.now()}`,
+          user_id: currentProfile.id,
+          type: 'follow_up_reminder',
+          title: status === 'overdue' ? 'Overdue Follow-up' : 'Follow-up Due Today',
+          body: `${input.next_action}${target ? ` with ${target.full_name}` : ''}`,
+          link_to: '/follow-ups',
+          related_profile_id: input.target_profile_id,
+          read: false,
+          created_at: now,
+        },
+        ...prev,
+      ]);
+    }
+  };
+
+  const updateFollowUpStatus = (id: string, status: FollowUpStatus) => {
+    const now = new Date().toISOString();
+    setFollowUps((prev) =>
+      prev.map((fu) => {
+        if (fu.id !== id) return fu;
+        if (status === 'completed') {
+          logInteraction(fu.target_profile_id, 'follow_up_completed', `Completed: ${fu.next_action}`);
+        }
+        return {
+          ...fu,
+          status,
+          completed_at: status === 'completed' ? now : fu.completed_at,
+          updated_at: now,
+        };
+      })
+    );
+  };
+
+  const rescheduleFollowUp = (id: string, newDueAt: string) => {
+    const now = new Date().toISOString();
+    const status = computeFollowUpStatus(newDueAt);
+    setFollowUps((prev) =>
+      prev.map((fu) =>
+        fu.id === id ? { ...fu, due_at: newDueAt, status, updated_at: now } : fu
+      )
+    );
+  };
+
+  const sendMessage = (receiverId: string, content: string) => {
+    if (!currentProfile || !content.trim()) return;
+    const now = new Date().toISOString();
+    const msg: DirectMessage = {
+      id: `msg-${Date.now()}`,
+      sender_id: currentProfile.id,
+      receiver_id: receiverId,
+      content: content.trim(),
+      created_at: now,
+    };
+    setMessages((prev) => [...prev, msg]);
+    logInteraction(receiverId, 'message_sent', `Sent message: "${content.trim().slice(0, 60)}"`);
+  };
+
+  const markMessagesRead = (senderId: string) => {
+    if (!currentProfile) return;
+    const now = new Date().toISOString();
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.sender_id === senderId && m.receiver_id === currentProfile.id && !m.read_at
+          ? { ...m, read_at: now }
+          : m
+      )
+    );
+  };
+
+  const rsvpEvent = (eventId: string, status: 'going' | 'interested', interests: string[] = []) => {
+    if (!currentProfile) return;
+    setEventRsvps((prev) => {
+      const existing = prev.find((r) => r.event_id === eventId && r.profile_id === currentProfile.id);
+      if (existing) {
+        return prev.map((r) =>
+          r.id === existing.id ? { ...r, status, interests: interests.length ? interests : r.interests } : r
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: `rsvp-${Date.now()}`,
+          event_id: eventId,
+          profile_id: currentProfile.id,
+          status,
+          interests,
+          created_at: new Date().toISOString(),
+        },
+      ];
+    });
+  };
+
+  const checkInEvent = (eventId: string) => {
+    if (!currentProfile) return;
+    const now = new Date().toISOString();
+    setEventRsvps((prev) => {
+      const existing = prev.find((r) => r.event_id === eventId && r.profile_id === currentProfile.id);
+      if (existing) {
+        return prev.map((r) =>
+          r.id === existing.id ? { ...r, status: 'checked_in', checked_in_at: now } : r
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: `rsvp-${Date.now()}`,
+          event_id: eventId,
+          profile_id: currentProfile.id,
+          status: 'checked_in',
+          interests: [],
+          checked_in_at: now,
+          created_at: now,
+        },
+      ];
+    });
+  };
+
+  const requestEventMeeting: AppContextValue['requestEventMeeting'] = (input) => {
+    if (!currentProfile) return;
+    const now = new Date().toISOString();
+    setMeetingRequests((prev) => [
+      {
+        id: `meet-${Date.now()}`,
+        event_id: input.event_id,
+        requester_id: currentProfile.id,
+        recipient_id: input.recipient_id,
+        proposed_time: input.proposed_time,
+        topic: input.topic,
+        status: 'pending',
+        created_at: now,
+      },
+      ...prev,
+    ]);
+    logInteraction(input.recipient_id, 'meeting_scheduled', `Requested meeting: ${input.topic}`);
+  };
+
+  const respondToMeetingRequest = (id: string, decision: 'accepted' | 'declined') => {
+    setMeetingRequests((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, status: decision } : m))
+    );
+  };
+
+  const getConnectionStrength = (targetProfileId: string) => {
+    const logs = interactionLogs.filter((l) => l.target_profile_id === targetProfileId).length;
+    const msgs = messages.filter(
+      (m) => m.sender_id === targetProfileId || m.receiver_id === targetProfileId
+    ).length;
+    const completedFus = followUps.filter(
+      (f) => f.target_profile_id === targetProfileId && f.status === 'completed'
+    ).length;
+    const score = Math.min(100, 20 + logs * 15 + msgs * 10 + completedFus * 20);
+    const label: 'New' | 'Warm' | 'Strong' = score >= 70 ? 'Strong' : score >= 40 ? 'Warm' : 'New';
+    return { score, label };
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -547,6 +804,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         eventMembers,
         privateNotes,
         notifications,
+        followUps,
+        messages,
+        eventRsvps,
+        meetingRequests,
+        interactionLogs,
         enterDemoMode,
         signIn,
         signUp,
@@ -566,6 +828,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         createEvent,
         markNotificationRead,
         markAllNotificationsRead,
+        addFollowUp,
+        updateFollowUpStatus,
+        rescheduleFollowUp,
+        sendMessage,
+        markMessagesRead,
+        rsvpEvent,
+        checkInEvent,
+        requestEventMeeting,
+        respondToMeetingRequest,
+        logInteraction,
+        getConnectionStrength,
       }}
     >
       {children}

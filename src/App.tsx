@@ -12,6 +12,8 @@ import { NotificationsPage } from '@/pages/NotificationsPage';
 import { ProfilePage } from '@/pages/ProfilePage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { PublicProfilePage } from '@/pages/PublicProfilePage';
+import { FollowUpsPage } from '@/pages/FollowUpsPage';
+import { ConnectAiPage } from '@/pages/ConnectAiPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useApp();
@@ -68,6 +70,22 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <NetworkPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/follow-ups"
+        element={
+          <ProtectedRoute>
+            <FollowUpsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/ai-assistant"
+        element={
+          <ProtectedRoute>
+            <ConnectAiPage />
           </ProtectedRoute>
         }
       />

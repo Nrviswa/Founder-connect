@@ -2,6 +2,8 @@ import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   Bell,
+  Bot,
+  CalendarClock,
   CalendarDays,
   Compass,
   LayoutDashboard,
@@ -25,6 +27,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { to: '/my-qr', label: 'My QR', icon: QrCode },
     { to: '/scan', label: 'Scan QR', icon: ScanLine },
     { to: '/network', label: 'My Network', icon: Users },
+    { to: '/follow-ups', label: 'My Follow-ups', icon: CalendarClock },
+    { to: '/ai-assistant', label: 'Connect AI', icon: Bot },
     { to: '/discover', label: 'Discover People', icon: Compass },
     { to: '/events', label: 'Events', icon: CalendarDays },
     { to: '/notifications', label: 'Notifications', icon: Bell, badge: unreadCount },

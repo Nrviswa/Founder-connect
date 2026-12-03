@@ -141,7 +141,10 @@ export type NotificationType =
   | 'connection_request'
   | 'connection_accepted'
   | 'event_invite'
-  | 'event_announcement';
+  | 'event_announcement'
+  | 'follow_up_reminder'
+  | 'new_message'
+  | 'meeting_request';
 
 export interface AppNotification {
   id: string;
@@ -154,4 +157,85 @@ export interface AppNotification {
   related_event_id?: string;
   read: boolean;
   created_at: string;
+}
+
+export type FollowUpStatus =
+  | 'pending'
+  | 'due_today'
+  | 'overdue'
+  | 'completed'
+  | 'cancelled';
+
+export interface FollowUp {
+  id: string;
+  user_id: string;
+  target_profile_id: string;
+  next_action: string;
+  due_at: string; // ISO datetime string
+  status: FollowUpStatus;
+  discussion_summary?: string;
+  event_name?: string;
+  notes?: string;
+  completed_at?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DirectMessage {
+  id: string;
+  sender_id: string;
+  receiver_id: string;
+  content: string;
+  read_at?: string;
+  created_at: string;
+}
+
+export interface EventRsvp {
+  id: string;
+  event_id: string;
+  profile_id: string;
+  status: 'going' | 'interested' | 'checked_in';
+  interests: string[];
+  checked_in_at?: string;
+  created_at: string;
+}
+
+export interface EventMeetingRequest {
+  id: string;
+  event_id: string;
+  requester_id: string;
+  recipient_id: string;
+  proposed_time: string;
+  topic: string;
+  status: 'pending' | 'accepted' | 'declined';
+  created_at: string;
+}
+
+export type InteractionType =
+  | 'connected'
+  | 'note_added'
+  | 'follow_up_created'
+  | 'follow_up_completed'
+  | 'message_sent'
+  | 'meeting_scheduled'
+  | 'ai_summary';
+
+export interface InteractionLog {
+  id: string;
+  user_id: string;
+  target_profile_id: string;
+  type: InteractionType;
+  summary: string;
+  created_at: string;
+}
+
+export interface AiExtractedNote {
+  summary: string;
+  people: string[];
+  event?: string;
+  discussion_points: string[];
+  opportunities: string[];
+  suggested_next_action: string;
+  recommended_follow_up_days: number;
+  suggested_message: string;
 }

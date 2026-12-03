@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import {
+  Activity,
   Calendar,
   Check,
   ExternalLink as Linkedin,
+  MessageSquare,
   NotebookPen,
   Search,
   Trash2,
@@ -13,6 +15,8 @@ import { INDUSTRIES, NETWORKING_INTENTIONS, type Profile } from '@/types';
 import { getInitials } from '@/lib/utils';
 import { Badge, Button, Card, Input, Textarea } from '@/components/ui/Primitives';
 import { ProfileCardModal } from '@/components/profile/ProfileCardModal';
+import { MessagesDrawer } from '@/components/network/MessagesDrawer';
+import { RelationshipTimelineModal } from '@/components/network/RelationshipTimelineModal';
 
 export function NetworkPage() {
   const {
@@ -32,6 +36,8 @@ export function NetworkPage() {
   const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null);
   const [editingNoteFor, setEditingNoteFor] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
+  const [messagePartner, setMessagePartner] = useState<Profile | null>(null);
+  const [timelinePartner, setTimelinePartner] = useState<Profile | null>(null);
 
   const pendingIncoming = useMemo(() => {
     if (!currentProfile) return [];
@@ -220,6 +226,20 @@ export function NetworkPage() {
                     </div>
 
                     <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => setMessagePartner(profile)}
+                        className="p-2 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 cursor-pointer"
+                        title="Send Message"
+                      >
+                        <MessageSquare className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => setTimelinePartner(profile)}
+                        className="p-2 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 cursor-pointer"
+                        title="Relationship Timeline"
+                      >
+                        <Activity className="w-4 h-4" />
+                      </button>
                       {profile.linkedin_url && (
                         <a
                           href={profile.linkedin_url}
@@ -305,6 +325,15 @@ export function NetworkPage() {
         profile={selectedProfile}
         onClose={() => setSelectedProfile(null)}
       />
+      {messagePartner && (
+        <MessagesDrawer partner={messagePartner} onClose={() => setMessagePartner(null)} />
+      )}
+      {timelinePartner && (
+        <RelationshipTimelineModal
+          partner={timelinePartner}
+          onClose={() => setTimelinePartner(null)}
+        />
+      )}
     </div>
   );
 }
